@@ -10,11 +10,11 @@ class Gaffe:
         return str(person) + self.text + " in embarassing gaffe."
     
     def apply(self, person):
-        person.stats["popularity"].subtract(self.magnitude)
+        person.stats["popularity"].subtract(self.magnitude, stabilize=True)
 
     def apply_to_president(self, states):
         for state in states:
-            state.stats["presidential_approval"].subtract(self.magnitude)
+            state.stats["presidential_approval"].subtract(self.magnitude, stabilize=True)
 
 class Scandal:
     def __init__(self, magnitude, type):
@@ -25,11 +25,11 @@ class Scandal:
         return str(person) + " exposed in major " + self.type + " scandal."
 
     def apply(self, person):
-        person.stats["popularity"].subtract(self.magnitude)
+        person.stats["popularity"].subtract(self.magnitude, stabilize=True)
 
     def apply_to_president(self, states):
         for state in states:
-            state.stats["presidential_approval"].subtract(self.magnitude)
+            state.stats["presidential_approval"].subtract(self.magnitude, stabilize=True)
 
 class AllGaffes:
     """Loads all gaffes from file and provides access to them, including a random gaffe."""

@@ -164,13 +164,13 @@ class Bill:
     def implement(self):
         for i in range(2):
             if self.party_votes[self.nation.parties[i]] == "Yea":
-                self.nation.parties[i].stats["popularity"].add((self.get_national_popularity() - 50)/5)
+                self.nation.parties[i].stats["popularity"].add((self.get_national_popularity() - 50)/5, stabilize=True)
             else:
-                self.nation.parties[i].stats["popularity"].add((50 - self.get_national_popularity())/5)
+                self.nation.parties[i].stats["popularity"].add((50 - self.get_national_popularity())/5, stabilize=True)
         if self.issue.type == "economic_stance":
             self.nation.industry_tracker.apply_stance(self.stance)
         for state in self.nation.states:
-            state.stats["presidential_approval"].add((state.law_popularity(self.issue, self.stance) - 50)/4)
+            state.stats["presidential_approval"].add((state.law_popularity(self.issue, self.stance) - 50)/4, stabilize=True)
             if self.issue.type == "economic_stance":
                 if self.stance.value < 50 and state.stats["wealth"].value < 50:
                     state.stats["wealth"].add((50-self.stance.value)/20)

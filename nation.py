@@ -136,9 +136,9 @@ class Nation:
         for party in self.parties:
             if (party.letter == 'D' or party.letter == 'R') and party != self.president.party:
                 if self.president.stats["popularity"].value > 50:
-                    party.stats["popularity"].subtract(sqrt(self.president.stats["popularity"].value - 50)/10)
+                    party.stats["popularity"].subtract(sqrt(self.president.stats["popularity"].value - 50)/10, stabilize=True)
                 else:
-                    party.stats["popularity"].add(sqrt(50 - self.president.stats["popularity"].value)/10)
+                    party.stats["popularity"].add(sqrt(50 - self.president.stats["popularity"].value)/10, stabilize=True)
         retirements = []
         for state in self.states:
             for sen in state.senators:
@@ -282,10 +282,13 @@ class Nation:
 
     def mid_year_update(self):
         news = []  # minor scandals/gaffes, shown together as a year-end digest
+        if self.president.stats["popularity"].value > 50.0:
+            for state in self.states:
+                state.stats["presidential_approval"].subtract(2.5)
+            self.dc.stats["presidential_approval"].subtract(2.5)
         for state in self.states:
-            state.stats["presidential_approval"].subtract(2.5)
             state.update_economy(self.industry_tracker, self.year)
-            state.stats["presidential_approval"].add((state.econ_record.get_growth(self.year) - 2.0) * 1.5)
+            state.stats["presidential_approval"].add((state.econ_record.get_growth(self.year) - 2.0)/2, stabilize=True)
             for sen in state.senators:
                 news.append(sen.run_random_event(self.popularity_events))
             if state.governor != None:
@@ -294,9 +297,8 @@ class Nation:
                 news.append(state.largest_city.mayor.run_random_event(self.popularity_events))
         # DC has no senators/governor to poll, but its approval and economy must stay
         # current for the presidential election contests that read them.
-        self.dc.stats["presidential_approval"].subtract(2.5)
         self.dc.update_economy(self.industry_tracker, self.year)
-        self.dc.stats["presidential_approval"].add((self.dc.econ_record.get_growth(self.year) - 2.0) * 1.5)
+        self.dc.stats["presidential_approval"].add((self.dc.econ_record.get_growth(self.year) - 2.0)/2, stabilize=True)
         president_event = self.president.run_random_event(self.popularity_events, self.states, self.interface)
         if president_event != None and type(president_event) == Scandal:
             self.presidential_scandal = True
@@ -305,13 +307,13 @@ class Nation:
             self.laws_passed[self.year] = None
             house_majority_party = self.get_house_majority_party()
             if house_majority_party is not None:
-                house_majority_party.stats["popularity"].subtract(3)
+                house_majority_party.stats["popularity"].subtract(2, stabilize=True)
             else:
                 for party in self.parties:
                     party.stats["popularity"].subtract(1.5)
-            self.get_senate_majority_party().stats["popularity"].subtract(3)
+            self.get_senate_majority_party().stats["popularity"].subtract(2, stabilize=True)
             for state in self.states:
-                state.stats["presidential_approval"].subtract(3)
+                state.stats["presidential_approval"].subtract(2, stabilize=True)
             self.president.calculate_popularity(self.states)
         else:
             self.laws_passed[self.year].implement()
@@ -321,9 +323,9 @@ class Nation:
         for party in self.parties:
             if (party.letter == 'D' or party.letter == 'R') and party != self.president.party:
                 if self.president.stats["popularity"].value > 50:
-                    party.stats["popularity"].subtract(sqrt(self.president.stats["popularity"].value - 50)/10)
+                    party.stats["popularity"].subtract(sqrt(self.president.stats["popularity"].value - 50)/10, stabilize=True)
                 else:
-                    party.stats["popularity"].add(sqrt(50 - self.president.stats["popularity"].value)/10)
+                    party.stats["popularity"].add(sqrt(50 - self.president.stats["popularity"].value)/10, stabilize=True)
         news = [headline for headline in news if headline]
         if news:
             self.interface.event("In the news this year", news)

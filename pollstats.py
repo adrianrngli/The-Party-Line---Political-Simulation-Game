@@ -25,13 +25,19 @@ class PollStat:
         self.value = random.gauss(self.value, std)
         self.bound()
 
-    def add(self, quantity):
-        self.value += random.gauss(quantity, quantity * 0.1)
+    def add(self, quantity, stabilize=False):
+        if stabilize:
+            # Dampen moves away from 50: the further the value already is from
+            # the middle, the less a push in that same direction moves it.
+            if self.value < 50 and quantity < 0:
+                quantity *= pow(self.value/50.0, 2)
+            elif self.value > 50 and quantity > 0:
+                quantity *= pow((100-self.value)/50.0, 2)
+        self.value += random.gauss(quantity, abs(quantity) * 0.1)
         self.bound()
 
-    def subtract(self, quantity):
-        self.value -= random.gauss(quantity, quantity * 0.1)
-        self.bound()
+    def subtract(self, quantity, stabilize=False):
+        self.add(-quantity, stabilize)
 
     def push_toward(self, other, factor = 0.2):
         self.add((other.value - self.value) * factor)

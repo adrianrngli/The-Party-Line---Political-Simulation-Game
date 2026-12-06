@@ -20,7 +20,7 @@ class Game:
         self.democrats = Party("Democrat", 'D')
         self.democrats.set_political_stances(35, 65, 65)
         self.republicans = Party("Republican", 'R')
-        self.republicans.set_political_stances(45, 65, 70)
+        self.republicans.set_political_stances(50, 65, 70)
         self.all_issues = AllIssues()
         initial_centers = {"economic_stance": 40, "foreign_stance": 65, "social_stance": 67.5}
         initial_issues = []

@@ -137,7 +137,7 @@ class State(StatHolder):
         return approval["approve"]
     
     def increment_year(self, president, year):
-        self.stats["presidential_approval"].subtract(2.5)
+        self.stats["presidential_approval"].subtract(2.5, stabilize=True)
         self.stats["wealth"].add((self.econ_record.get_growth(year - 1) - 2)/10)
         self.stats["density"].add((self.econ_record.get_growth(year - 1) - 2)/10)
         self.stats["economic_stance"].add((self.stats["wealth"].value - 50.0)/50)
