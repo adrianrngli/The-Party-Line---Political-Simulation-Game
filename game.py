@@ -101,10 +101,10 @@ class Game:
                 human_player = self.players[0]
             else:
                 human_player = self.players[1]
-            human_player.set_platform(self.nation.issues)
+            human_player.set_platform(self.nation.issues, states=self.nation.states)
             for player in self.players:
                 if player != human_player:
-                    player.set_platform(self.nation.issues, human_player=human_player)
+                    player.set_platform(self.nation.issues, states=self.nation.states, human_player=human_player)
 
     # --- individual turn phases -------------------------------------------
 

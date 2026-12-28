@@ -133,7 +133,7 @@ class HumanPlayer(Player):
         )
         return [nominee, running_mate]
 
-    def set_platform(self, issues):
+    def set_platform(self, issues, states=[]):
         """Prompt the player to choose their party's stance on each issue"""
         platform = dict()
         for issue in issues:
@@ -142,7 +142,12 @@ class HumanPlayer(Player):
                 "Choose your party's position on " + str(issue),
                 stances,
             )
+        old_stances = self.party.stats.copy()
         self.party.set_platform(platform)
+        for state in states:
+            for sen in state.senators:
+                if sen.party == self.party:
+                    sen.update_stances(old_stances, self.party.stats)
 
     def propose_law(self, nation):
         """Prompt the player to choose an issue and a stance, then attempt to pass a bill on it"""
@@ -184,7 +189,7 @@ class CPUPlayer(Player):
     def __init__(self, party, interface=None):
         super().__init__(party, interface)
 
-    def set_platform(self, issues, human_player=None):
+    def set_platform(self, issues, states=[], human_player=None):
         platform = dict()
         for issue in issues:
             closest_stance = issue.stances[next(iter(issue.stances))]
@@ -213,7 +218,12 @@ class CPUPlayer(Player):
                             platform[selected_issue] = stance_list[j+1]
                         else:
                             platform[selected_issue] = stance_list[j-1]
+        old_stances = self.party.stats.copy()
         self.party.set_platform(platform)
+        for state in states:
+            for sen in state.senators:
+                if sen.party == self.party:
+                    sen.update_stances(old_stances, self.party.stats)
 
     def update_party(self, president):
         for axis in ["economic_stance", "foreign_stance", "social_stance"]:

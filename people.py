@@ -182,6 +182,13 @@ class Senator(Politician):
         super().retire()
         self.state.remove_senator(self)
 
+    def update_stances(self, old_stances, new_stances):
+        for axis in ["economic_stance", "foreign_stance", "social_stance"]:
+            position = self.stats[axis].value-old_stances[axis].value
+            self.set_stat(axis, new_stances[axis].value)
+            self.stats[axis].add(position)
+        return
+
     def get_bill_vote(self, issue, stance, party_vote, president):
         if self.get_stance(issue) == stance:
             return "Yea"
