@@ -184,7 +184,7 @@ class CPUPlayer(Player):
     def __init__(self, party, interface=None):
         super().__init__(party, interface)
 
-    def set_platform(self, issues):
+    def set_platform(self, issues, human_player=None):
         platform = dict()
         for issue in issues:
             closest_stance = issue.stances[next(iter(issue.stances))]
@@ -194,6 +194,26 @@ class CPUPlayer(Player):
                     closest_stance = issue.stances[stance]
                     least_distance = self.party.stats[issue.type].distance_to(issue.stances[stance])
             platform[issue] = closest_stance
+        # Make the cpu party diverge from the player's party
+        if human_player != None:
+            print("test")
+            matches = []
+            for issue in issues:
+                if platform[issue] == human_player.party.get_stance(issue):
+                    matches.append(issue)
+            for i in range(4-len(matches), 2):
+                selected_issue = None
+                while selected_issue == None or self.party.get_stance(selected_issue) != human_player.party.get_stance(selected_issue):
+                    selected_issue = random.choice(matches)
+                stance_list = []
+                for k in selected_issue.stances.keys():
+                    stance_list.append(selected_issue.stances[k])
+                for j in range(len(stance_list)):
+                    if stance_list[j] == human_player.party.get_stance(selected_issue):
+                        if (not j == len(stance_list)-1) and (j == 0 or random.randint(0, 1)):
+                            platform[selected_issue] = stance_list[j+1]
+                        else:
+                            platform[selected_issue] = stance_list[j-1]
         self.party.set_platform(platform)
 
     def update_party(self, president):

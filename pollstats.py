@@ -43,7 +43,13 @@ class PollStat:
         self.add((other.value - self.value) * factor)
 
     def push_away_from(self, other, factor = 0.2):
-        self.add((other.value - self.value) * factor)
+        if self.value != other.value:
+            self.add((self.value - other.value) * factor)
+        else:
+            if (random.randint(0, 1)):
+                self.add(5)
+            else:
+                self.add(-5)
 
     def add_percent(self, x):
         self.add(self.value * x/100.0)
