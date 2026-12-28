@@ -196,7 +196,6 @@ class CPUPlayer(Player):
             platform[issue] = closest_stance
         # Make the cpu party diverge from the player's party
         if human_player != None:
-            print("test")
             matches = []
             for issue in issues:
                 if platform[issue] == human_player.party.get_stance(issue):
