@@ -36,3 +36,10 @@ class StatHolder:
         for stat in stats:
             total += (self.stats[stat].value-holder2.stats[stat].value)*(self.stats[stat].value-holder2.stats[stat].value)
         return sqrt(total)
+
+    def snapshot(self):
+        """Returns a dictionary returning names of stats to their value at a certain point in time."""
+        shot = dict()
+        for k in self.stats.keys():
+            shot[k] = self.stats[k].value
+        return shot

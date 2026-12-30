@@ -142,12 +142,12 @@ class HumanPlayer(Player):
                 "Choose your party's position on " + str(issue),
                 stances,
             )
-        old_stances = self.party.stats.copy()
+        old_snapshot = self.party.snapshot()
         self.party.set_platform(platform)
         for state in states:
             for sen in state.senators:
                 if sen.party == self.party:
-                    sen.update_stances(old_stances, self.party.stats)
+                    sen.update_stances(old_snapshot)
 
     def propose_law(self, nation):
         """Prompt the player to choose an issue and a stance, then attempt to pass a bill on it"""
@@ -207,7 +207,7 @@ class CPUPlayer(Player):
                     matches.append(issue)
             for i in range(4-len(matches), 2):
                 selected_issue = None
-                while selected_issue == None or self.party.get_stance(selected_issue) != human_player.party.get_stance(selected_issue):
+                while selected_issue == None or platform[selected_issue] != human_player.party.get_stance(selected_issue):
                     selected_issue = random.choice(matches)
                 stance_list = []
                 for k in selected_issue.stances.keys():
@@ -218,12 +218,12 @@ class CPUPlayer(Player):
                             platform[selected_issue] = stance_list[j+1]
                         else:
                             platform[selected_issue] = stance_list[j-1]
-        old_stances = self.party.stats.copy()
+        old_snapshot = self.party.snapshot()
         self.party.set_platform(platform)
         for state in states:
             for sen in state.senators:
                 if sen.party == self.party:
-                    sen.update_stances(old_stances, self.party.stats)
+                    sen.update_stances(old_snapshot)
 
     def update_party(self, president):
         for axis in ["economic_stance", "foreign_stance", "social_stance"]:
